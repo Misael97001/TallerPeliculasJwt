@@ -1,0 +1,443 @@
+/* ============================================================================
+   CARTELERA CINEMA ISTMI — Sistema de diseño
+   ----------------------------------------------------------------------------
+   Concepto: cine de barrio clásico. Marquesina de foco dorado, cortina de
+   terciopelo, boletos de papel perforado. Cada elemento visual referencia
+   algo real de un cine (no es decoración gratuita):
+     - El encabezado ES la marquesina (focos + letras grandes tipo cartel).
+     - El formulario ES la ventanilla de boletos (papel crema).
+     - Cada película ES un boleto: póster arriba, talón perforado abajo.
+   ========================================================================== */
+
+:root {
+  /* --- Paleta con nombre: 6 tonos, cada uno con un rol fijo --- */
+  --backdrop: #150b0d;       /* Sala oscura: fondo general de la página */
+  --curtain: #4a1220;        /* Cortina de terciopelo: paneles oscuros (marquesina) */
+  --curtain-light: #6e1b2e;  /* Terciopelo iluminado: hover sobre paneles oscuros */
+  --gold: #c9a464;           /* Focos de marquesina: bordes, acentos, íconos */
+  --gold-bright: #f0c987;    /* Foco encendido: hover/glow sobre dorado */
+  --paper: #f4ead8;          /* Papel de boleto: tarjetas y formulario */
+  --paper-dark: #e6d8bb;     /* Papel en sombra: inputs, talón del boleto */
+  --ink: #2a1810;            /* Tinta: texto principal sobre papel */
+  --ink-soft: #7a6754;       /* Tinta desvaída: texto secundario sobre papel */
+  --stamp-edit: #3d5a45;     /* Sello de "editar": verde tinta de archivo */
+  --stamp-delete: #8a3324;   /* Sello de "eliminar": rojo tinta de cancelado */
+
+  --font-display: 'Bebas Neue', 'Arial Narrow', sans-serif; /* Letras de marquesina */
+  --font-body: 'Work Sans', system-ui, sans-serif;           /* Texto general */
+  --font-mono: 'JetBrains Mono', monospace;                  /* Códigos / etiquetas de boleto */
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--backdrop);
+  /* Textura muy sutil de "sala oscura": viñeta radial, no una imagen */
+  background-image: radial-gradient(ellipse at top, rgba(74,18,32,0.35), transparent 60%);
+  color: var(--paper);
+  margin: 0;
+  padding: 0 0 64px 0;
+  min-height: 100vh;
+}
+
+.gestion-container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ============================================================================
+   MARQUESINA (encabezado)
+   ========================================================================== */
+
+.marquee {
+  background: linear-gradient(180deg, var(--curtain) 0%, #330c16 100%);
+  border: 2px solid var(--gold);
+  border-radius: 4px;
+  padding: 28px 24px 22px;
+  margin: 32px 0 40px;
+  position: relative;
+  text-align: center;
+  box-shadow: 0 20px 40px -12px rgba(0,0,0,0.6), inset 0 0 40px rgba(0,0,0,0.35);
+}
+
+/* Fila de focos: puntos dorados que titilan en cadena, como bulbos reales */
+.marquee-bulbs {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.marquee-bulbs span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 6px 1px rgba(201,164,100,0.5);
+  animation: bulb-pulse 2.4s ease-in-out infinite;
+}
+/* Cada foco se enciende un poco después del anterior: efecto de recorrido */
+.marquee-bulbs span:nth-child(2n) { animation-delay: 0.3s; }
+.marquee-bulbs span:nth-child(3n) { animation-delay: 0.6s; }
+.marquee-bulbs span:nth-child(4n) { animation-delay: 0.9s; }
+.marquee-bulbs span:nth-child(5n) { animation-delay: 1.2s; }
+
+@keyframes bulb-pulse {
+  0%, 100% { opacity: 0.35; box-shadow: 0 0 6px 1px rgba(201,164,100,0.3); }
+  50%      { opacity: 1;    box-shadow: 0 0 10px 3px rgba(240,201,135,0.8); }
+}
+
+.marquee-title {
+  font-family: var(--font-display);
+  font-size: clamp(34px, 6vw, 56px);
+  letter-spacing: 4px;
+  color: var(--gold-bright);
+  margin: 0;
+  text-shadow: 0 0 18px rgba(201,164,100,0.35);
+}
+
+.marquee-subtitle {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--paper-dark);
+  margin-top: 6px;
+}
+
+/* ============================================================================
+   VENTANILLA DE BOLETOS (formulario de alta)
+   ========================================================================== */
+
+.ticket-booth {
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 28px 28px 24px;
+  max-width: 460px;
+  margin: 0 0 40px;
+  position: relative;
+  box-shadow: 0 18px 30px -10px rgba(0,0,0,0.5);
+  /* Borde perforado: simula el filo de un boleto de papel */
+  border: 1.5px dashed var(--gold);
+}
+
+/* Muescas circulares a los lados, como el troquelado de un boleto real */
+.ticket-booth::before,
+.ticket-booth::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  background: var(--backdrop);
+  border-radius: 50%;
+  transform: translateY(-50%);
+}
+.ticket-booth::before { left: -12px; }
+.ticket-booth::after { right: -12px; }
+
+.ticket-booth h3 {
+  font-family: var(--font-display);
+  font-size: 26px;
+  letter-spacing: 1.5px;
+  margin: 0 0 18px;
+  color: var(--curtain);
+}
+
+.form-items {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-items label,
+.modal-content label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: -8px;
+}
+
+.form-items input,
+.modal-content input {
+  padding: 12px 14px;
+  border: 1.5px solid var(--paper-dark);
+  background: var(--paper-dark);
+  border-radius: 6px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.form-items input:focus,
+.modal-content input:focus {
+  outline: none;
+  border-color: var(--curtain);
+  background: #fff;
+}
+
+.form-items input[type="file"],
+.modal-content input[type="file"] {
+  background: transparent;
+  border-style: dashed;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+
+.btn-submit {
+  background: var(--curtain);
+  color: var(--gold-bright);
+  border: none;
+  padding: 13px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 17px;
+  letter-spacing: 2px;
+  transition: background 0.2s ease, transform 0.15s ease;
+}
+
+.btn-submit:hover {
+  background: var(--curtain-light);
+  transform: translateY(-1px);
+}
+
+/* ============================================================================
+   SECCIÓN "PELÍCULAS DISPONIBLES"
+   ========================================================================== */
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 8px 0 28px;
+}
+
+.section-heading h3 {
+  font-family: var(--font-display);
+  font-size: 26px;
+  letter-spacing: 1.5px;
+  color: var(--gold-bright);
+  margin: 0;
+  white-space: nowrap;
+}
+
+.section-heading::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold), transparent);
+}
+
+/* Grid responsivo de boletos-película */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 32px;
+  padding: 4px 0 16px;
+}
+
+.cards-grid:empty::before {
+  content: "Aún no hay funciones en cartelera. Añade la primera película arriba ↑";
+  font-family: var(--font-body);
+  color: var(--ink-soft);
+  grid-column: 1 / -1;
+}
+
+/* ============================================================================
+   TARJETA "BOLETO": póster arriba + talón perforado abajo
+   Este es el elemento firma de la interfaz.
+   ========================================================================== */
+
+.card-movie {
+  background: var(--paper);
+  border-radius: 10px;
+  overflow: visible; /* permite que las muescas del talón sobresalgan */
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 20px -8px rgba(0,0,0,0.5);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+}
+
+.card-movie:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 24px 34px -10px rgba(0,0,0,0.65);
+}
+
+.card-image-container {
+  position: relative;
+  width: 100%;
+  padding-top: 140%;
+  background-color: var(--curtain);
+  border-radius: 10px 10px 0 0;
+  overflow: hidden;
+}
+
+.card-img {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  object-fit: cover;
+  filter: saturate(0.92) brightness(0.96);
+  transition: filter 0.3s ease, transform 0.3s ease;
+}
+
+.card-movie:hover .card-img {
+  filter: saturate(1.05) brightness(1);
+  transform: scale(1.03);
+}
+
+/* Línea perforada + muescas: la frontera entre "póster" y "talón" */
+.ticket-perforation {
+  position: relative;
+  height: 0;
+  border-top: 1.5px dashed var(--gold);
+}
+.ticket-perforation::before,
+.ticket-perforation::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  background: var(--backdrop);
+  border-radius: 50%;
+  transform: translateY(-50%);
+}
+.ticket-perforation::before { left: -9px; }
+.ticket-perforation::after { right: -9px; }
+
+.card-body {
+  padding: 18px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.card-title {
+  font-family: var(--font-display);
+  font-size: 21px;
+  letter-spacing: 0.5px;
+  color: var(--ink);
+  margin: 0 0 8px 0;
+  line-height: 1.15;
+}
+
+.card-genre {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--curtain);
+  background: var(--paper-dark);
+  border: 1px dotted var(--gold);
+  padding: 4px 9px;
+  border-radius: 4px;
+  margin: 0 0 18px 0;
+  width: fit-content;
+}
+
+.card-actions {
+  margin-top: auto;
+  display: flex;
+  gap: 10px;
+}
+
+.card-actions button {
+  flex: 1;
+  padding: 9px;
+  border: none;
+  border-radius: 5px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+.card-actions button:hover { opacity: 0.85; }
+
+.btn-edit { background-color: var(--stamp-edit); color: var(--paper); }
+.btn-delete { background-color: var(--stamp-delete); color: var(--paper); }
+
+/* ============================================================================
+   MODAL DE EDICIÓN
+   ========================================================================== */
+
+.modal-overlay {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(21, 11, 13, 0.82);
+  backdrop-filter: blur(4px);
+  display: flex; justify-content: center; align-items: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.modal-content {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 30px;
+  border-radius: 10px;
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border: 1.5px dashed var(--gold);
+  box-shadow: 0 30px 60px -12px rgba(0,0,0,0.6);
+}
+
+.modal-content h3 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  letter-spacing: 1px;
+  color: var(--curtain);
+  margin: 0 0 6px;
+}
+
+.modal-actions { display: flex; gap: 12px; margin-top: 8px; }
+
+.btn-update {
+  background-color: var(--stamp-edit);
+  color: var(--paper);
+  border: none; padding: 12px; border-radius: 6px; flex: 1;
+  cursor: pointer; font-weight: 600;
+}
+.btn-cancel {
+  background-color: var(--paper-dark);
+  color: var(--ink-soft);
+  border: none; padding: 12px; border-radius: 6px; flex: 1;
+  cursor: pointer; font-weight: 600;
+}
+
+.help-text {
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--ink-soft);
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* ============================================================================
+   ACCESIBILIDAD Y MOVIMIENTO REDUCIDO
+   ========================================================================== */
+
+:focus-visible {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-bulbs span { animation: none; opacity: 0.9; }
+  .card-movie, .card-img, .btn-submit { transition: none; }
+}
+
+@media (max-width: 520px) {
+  .marquee-title { letter-spacing: 2px; }
+  .ticket-booth { padding: 24px 20px 20px; }
+}

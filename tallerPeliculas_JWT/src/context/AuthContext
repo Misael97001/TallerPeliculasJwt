@@ -1,0 +1,31 @@
+import { createContext, useContext, useState, useEffect } from "react";
+
+const AuthContext = createContext();
+
+export function AuthProvider({ children }) {
+  // Intentamos recuperar el token del localStorage por si el usuario recarga la página
+  const [token, setToken] = useState(localStorage.getItem("token") || null);
+
+  // Función para iniciar sesión (guarda el token)
+  const login = (nuevoToken) => {
+    localStorage.setItem("token", nuevoToken);
+    setToken(nuevoToken);
+  };
+
+  // Función para cerrar sesión (borra el token)
+  const logout = () => {
+    localStorage.removeItem("token");
+    setToken(null);
+  };
+
+  return (
+    <AuthContext.Provider value={{ token, login, logout }}>
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+// Hook personalizado para usar el contexto de forma sencilla
+export function useAuth() {
+  return useContext(AuthContext);
+}
